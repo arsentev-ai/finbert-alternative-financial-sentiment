@@ -17,7 +17,7 @@ Unlike FinBERT (CC BY-NC-SA 4.0, non-commercial), it is free for commercial use 
   </picture>
 </p>
 
-| <nobr>**At a glance**</nobr> | |
+| **At&nbsp;a&nbsp;glance** | |
 |---|---|
 | What it is | Financial sentiment classifier (`positive` / `negative` / `neutral`), a drop-in replacement for ProsusAI/finbert: same `text-classification` pipeline, same label names and order |
 | Size | 71M parameters (FinBERT: 109M); weights 283 MB, safetensors |
