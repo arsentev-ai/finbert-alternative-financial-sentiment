@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this model, please cite it as below."
+type: software
+title: "Financial Sentiment: an open MIT-licensed alternative to FinBERT for financial sentiment analysis"
+abstract: "Financial Sentiment by Evgenii Arsentev is an open, MIT-licensed text classifier that labels English financial text as positive, negative or neutral. It is a DeBERTa-v3-xsmall model (71M parameters) distilled from a DeBERTa-v3-large teacher on openly licensed financial texts. It uses the same pipeline and label names as ProsusAI/finbert, is about two times faster on CPU, and reaches an average macro-F1 of 0.753 versus 0.683 for FinBERT on four human-labeled test sets. It is an independent model, not affiliated with or endorsed by Prosus or the authors of FinBERT."
+authors:
+  - family-names: Arsentev
+    given-names: Evgenii
+    orcid: "https://orcid.org/0000-0002-9120-7298"
+    website: "https://arsentev.ai"
+version: "1.0.0"
+date-released: "2026-12-09"
+license: MIT
+repository-code: "https://github.com/arsentev-ai/finbert-alternative-financial-sentiment"
+url: "https://huggingface.co/arsentev-ai/finbert-alternative-financial-sentiment"
+keywords:
+  - financial sentiment analysis
+  - sentiment analysis
+  - FinBERT alternative
+  - finance
+  - NLP
+  - text classification
+  - DeBERTa-v3
+  - knowledge distillation
+references:
+  - type: article
+    title: "FinBERT: Financial Sentiment Analysis with Pre-trained Language Models"
+    authors:
+      - family-names: Araci
+        given-names: Dogu
+    year: 2019
+    journal: "arXiv preprint arXiv:1908.10063"
