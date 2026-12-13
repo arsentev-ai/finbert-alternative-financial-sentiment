@@ -1,9 +1,10 @@
 """Reproduce the benchmark table of Financial Sentiment (open MIT alternative to FinBERT).
 
 Downloads the model from Hugging Face and the four human-labeled test sets, then prints
-macro-F1 and accuracy per test set and the average of the four.
+macro-F1, accuracy, per-class F1 (negative / neutral / positive) and expected calibration
+error (ECE, 10 bins) per test set, the average of the four, and the confusion matrix of FinEntity.
 
-    pip install transformers torch datasets huggingface_hub pandas scikit-learn sentencepiece
+    pip install -r requirements.txt
     python evaluate.py                                  # Financial Sentiment
     python evaluate.py --model ProsusAI/finbert         # FinBERT, for comparison
 """
@@ -17,7 +18,7 @@ import pandas as pd
 import torch
 from datasets import load_dataset
 from huggingface_hub import hf_hub_download
-from sklearn.metrics import f1_score
+from sklearn.metrics import confusion_matrix, f1_score
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 MODEL = "arsentev-ai/finbert-alternative-financial-sentiment"
@@ -64,7 +65,19 @@ def predict(model, tok, texts, dev, max_length=512, bs=64):
         p = torch.softmax(model(**b).logits.float(), -1).cpu().numpy()
         for k, c in col.items():
             probs[idx, c] += p[:, k]
-    return probs.argmax(1)
+    return probs
+
+
+def ece(probs, y, bins=10):
+    """Expected calibration error of the top label: 0 means the confidence matches the hit rate."""
+    conf, pred = probs.max(1), probs.argmax(1)
+    edges = np.linspace(0, 1, bins + 1)
+    e = 0.0
+    for lo, hi in zip(edges[:-1], edges[1:]):
+        m = (conf > lo) & (conf <= hi)
+        if m.any():
+            e += m.mean() * abs((pred[m] == y[m]).mean() - conf[m].mean())
+    return e
 
 
 def main():
@@ -75,17 +88,26 @@ def main():
     tok = AutoTokenizer.from_pretrained(a.model)
     model = AutoModelForSequenceClassification.from_pretrained(a.model).to(dev).eval()
     data = test_sets()
-    pred = predict(model, tok, [r["text"] for r in data], dev)
-    f1s = []
+    probs = predict(model, tok, [r["text"] for r in data], dev)
+    pred = probs.argmax(1)
+    f1s, accs = [], []
     print(f"{a.model}  ({sum(p.numel() for p in model.parameters()) / 1e6:.1f}M parameters)")
     for src in ("Financial PhraseBank", "FiQA", "SEntFiN", "FinEntity"):
         idx = [i for i, r in enumerate(data) if r["src"] == src]
         y = np.array([data[i]["label"] for i in idx])
         p = pred[idx]
         f1 = f1_score(y, p, average="macro", labels=[0, 1, 2], zero_division=0)
+        pc = f1_score(y, p, average=None, labels=[0, 1, 2], zero_division=0)
         f1s.append(f1)
-        print(f"{src:21} n={len(idx):5}  macro-F1 {f1:.3f}  accuracy {(y == p).mean():.3f}")
-    print(f"{'Average':21}          macro-F1 {np.mean(f1s):.3f}")
+        accs.append((y == p).mean())
+        print(f"{src:21} n={len(idx):5}  macro-F1 {f1:.3f}  accuracy {accs[-1]:.3f}  "
+              f"F1 neg/neu/pos {pc[0]:.3f}/{pc[1]:.3f}/{pc[2]:.3f}  ECE {ece(probs[idx], y):.3f}")
+        if src == "FinEntity":
+            cm = confusion_matrix(y, p, labels=[0, 1, 2])
+    print(f"{'Average':21}          macro-F1 {np.mean(f1s):.3f}  accuracy {np.mean(accs):.3f}")
+    print("FinEntity confusion matrix (rows: true negative/neutral/positive, columns: predicted):")
+    for name, r in zip(("negative", "neutral", "positive"), cm):
+        print(f"  {name:9} " + " ".join(f"{v:5d}" for v in r))
 
 
 if __name__ == "__main__":

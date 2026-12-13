@@ -1,0 +1,34 @@
+name: Benchmark reproduction
+description: You ran evaluate.py (or test_your_data.py) and want to share the result, whether it matches or not.
+title: "Reproduction: "
+labels: ["reproduction"]
+body:
+  - type: textarea
+    id: command
+    attributes:
+      label: Command
+      description: The exact command you ran.
+      placeholder: python evaluate.py --model arsentev-ai/finbert-alternative-financial-sentiment
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Full output
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      description: Python version, `pip freeze | grep -E "torch|transformers|datasets"`, CPU or GPU model.
+    validations:
+      required: true
+  - type: dropdown
+    id: match
+    attributes:
+      label: Do the numbers match the README?
+      options: ["Yes", "No", "Partly"]
+    validations:
+      required: true

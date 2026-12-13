@@ -1,0 +1,19 @@
+name: Bug report
+description: Something in the code, the scripts or the model files does not work.
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Command or code, the full error message, and what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      description: OS, Python version, torch and transformers versions.
+    validations:
+      required: true

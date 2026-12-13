@@ -1,0 +1,31 @@
+name: Wrong prediction
+description: A financial text the model labels wrong.
+title: "Wrong label: "
+labels: ["wrong-prediction"]
+body:
+  - type: textarea
+    id: text
+    attributes:
+      label: Text
+      description: Only share text you have the right to share. Please don't post texts from Financial PhraseBank, FiQA, SEntFiN or FinEntity; they are evaluation sets.
+    validations:
+      required: true
+  - type: input
+    id: got
+    attributes:
+      label: Label and score the model gave
+      placeholder: "neutral 0.71"
+    validations:
+      required: true
+  - type: dropdown
+    id: expected
+    attributes:
+      label: Expected label
+      options: ["positive", "negative", "neutral"]
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: One or two sentences.
