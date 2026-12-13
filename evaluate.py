@@ -7,6 +7,9 @@ error (ECE, 10 bins) per test set, the average of the four, and the confusion ma
     pip install -r requirements.txt
     python evaluate.py                                  # Financial Sentiment
     python evaluate.py --model ProsusAI/finbert         # FinBERT, for comparison
+    python evaluate.py --revision 94f45e16a4fe3280c771e7d038ca4b00db128cc7   # pin a Hugging Face commit
+
+All inputs are truncated at 512 tokens, as for the published numbers.
 """
 import argparse
 import json
@@ -83,10 +86,11 @@ def ece(probs, y, bins=10):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default=MODEL)
+    ap.add_argument("--revision", default=None, help="Hugging Face commit of the model (default: latest)")
     a = ap.parse_args()
     dev = "cuda" if torch.cuda.is_available() else "cpu"
-    tok = AutoTokenizer.from_pretrained(a.model)
-    model = AutoModelForSequenceClassification.from_pretrained(a.model).to(dev).eval()
+    tok = AutoTokenizer.from_pretrained(a.model, revision=a.revision)
+    model = AutoModelForSequenceClassification.from_pretrained(a.model, revision=a.revision).to(dev).eval()
     data = test_sets()
     probs = predict(model, tok, [r["text"] for r in data], dev)
     pred = probs.argmax(1)
